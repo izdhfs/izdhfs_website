@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dohyun Kim</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --side: 40px; --header: 76px; }
+  body {
+    background: #000;
+    color: #fff;
+    font-family: "Arial Black", "Archivo Black", "Helvetica Neue", Arial, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ---------- Star background ---------- */
+  #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+  /* ---------- Top bar ---------- */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+    height: var(--header);
+    display: flex; align-items: center; gap: clamp(24px, 4vw, 52px);
+    padding: 0 calc(var(--side) + 12px);
+    background: #000;
+  }
+  .logo { font-size: 18px; letter-spacing: .12em; color: #fff; text-decoration: none; }
+  nav { display: flex; gap: clamp(14px, 2.5vw, 28px); }
+  nav a {
+    font-size: 14px; letter-spacing: .08em; color: #8a8a8a;
+    text-decoration: none; transition: color .2s;
+  }
+  nav a:hover, nav a.active { color: #fff; }
+  .contact-link {
+    margin-left: auto; font-family: Arial, sans-serif; font-weight: 700;
+    font-size: 15px; color: #fff; text-decoration: none;
+  }
+  .contact-link:hover { color: #ccc; }
+
+  /* ---------- Pages: only one is shown at a time ---------- */
+  .page {
+    position: relative; z-index: 1;
+    display: none;
+    min-height: 100vh;
+    padding: var(--header) var(--side) 40px;
+  }
+  .page.current { display: flex; animation: pageIn .6s ease; }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Home ---------- */
+  #home { align-items: center; justify-content: center; }
+  /* Centered box: ~42% of the screen on wide windows, full width on small ones.
+     Change 42vw to make everything bigger or smaller. */
+  .home-inner {
+    width: clamp(min(100%, 480px), 42vw, 960px);
+    margin-top: -2vh;   /* sits a touch above center, which looks balanced */
+    container-type: inline-size;   /* lets text size follow the box width (cqw) */
+  }
+  .hero-photo img {
+    width: 100%; aspect-ratio: 2.35 / 1; max-height: 60vh;
+    object-fit: cover; display: block;
+  }
+  @media (max-width: 600px) { .hero-photo img { aspect-ratio: 4 / 3; } }
+  /* Wide: name + button on the left, subtitle on the right */
+  .hero-bottom {
+    display: grid; padding: 14px 0 0;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "intro sub" "btn .";
+    column-gap: 30px; align-items: start;
+  }
+  .intro { grid-area: intro; }
+  .sub   { grid-area: sub; justify-self: end; text-align: right; }
+  .hero-bottom .btn {
+    grid-area: btn; justify-self: start;
+    margin-top: 14px; padding: .8em 1.6em; font-size: clamp(12px, 1.5cqw, 16px);
+  }
+  /* Narrow: name, then subtitle, then button */
+  @media (max-width: 600px) {
+    .hero-bottom { grid-template-columns: 1fr; grid-template-areas: "intro" "sub" "btn"; }
+    .sub { margin-top: 16px; justify-self: start; text-align: left; }
+  }
+  .hi { font-size: clamp(11px, 1.5cqw, 18px); letter-spacing: .06em; margin-bottom: 6px; }
+  .hero-bottom h1 {
+    font-size: clamp(40px, 7.5cqw, 110px);
+    line-height: .88; text-transform: uppercase;
+  }
+  .sub {
+    font-family: Arial, sans-serif; font-weight: 900;
+    font-size: clamp(12px, 2.1cqw, 24px); line-height: 1.5; color: #cfcfcf;
+    text-transform: uppercase; max-width: 34ch;
+  }
+  .btn {
+    display: inline-block; margin-top: 22px; padding: 12px 24px;
+    background: #fff; color: #000; text-decoration: none;
+    font-family: Arial, sans-serif; font-weight: 700; font-size: 14px;
+    transition: transform .2s, background .2s;
+  }
+  .btn:hover { transform: translateY(-3px); background: #e6e6e6; }
+
+  /* ---------- Other pages ---------- */
+  .content { flex-direction: column; justify-content: center; padding-left: 10%; padding-right: 10%; }
+  .label { font-size: 14px; letter-spacing: .12em; color: #8a8a8a; margin-bottom: 14px; }
+  .content h2 { font-size: clamp(44px, 5vw, 80px); line-height: .9; text-transform: uppercase; margin-bottom: 50px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; width: 100%; }
+  .item {
+    border: 1px solid #2a2a2a; padding: 30px; background: rgba(255,255,255,.02);
+    transition: border-color .3s, transform .3s;
+  }
+  .item:hover { border-color: #fff; transform: translateY(-4px); }
+  .item h3 { font-size: 20px; text-transform: uppercase; margin-bottom: 12px; }
+  .item p { font-family: Arial, sans-serif; color: #aaa; line-height: 1.6; font-size: 15px; }
+  .item .tag { font-size: 12px; letter-spacing: .1em; color: #8a8a8a; margin-bottom: 10px; display: block; }
+
+  /* ---------- Work: choose a category ---------- */
+  #work { flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #work h2 { font-size: clamp(28px, 2.6vw, 44px); letter-spacing: .06em; text-transform: uppercase; }
+  .work-sub { font-family: Arial, sans-serif; color: #9a9a9a; font-size: 15px; margin-top: 18px; }
+  .categories {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+    width: min(960px, 100%); margin-top: 64px; text-align: left;
+  }
+  .category { color: #fff; text-decoration: none; display: block; }
+  .category .pic { overflow: hidden; border-radius: 3px; aspect-ratio: 7 / 9; }
+  .category img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    filter: grayscale(1) brightness(.9);
+    transition: transform .6s ease, filter .6s ease;
+  }
+  .category:hover img { transform: scale(1.05); filter: grayscale(0) brightness(1); }   /* color on hover */
+  .category h3 { font-size: 22px; letter-spacing: .08em; text-transform: uppercase; margin: 26px 8px 12px; }
+  .category p { font-family: Arial, sans-serif; color: #9a9a9a; font-size: 13px; line-height: 1.5; margin: 0 8px; }
+  @media (max-width: 760px) {
+    .categories { grid-template-columns: 1fr; max-width: 360px; gap: 40px; }
+  }
+
+  /* ---------- Personal: photo board ---------- */
+  /* Personal chooser + Music */
+  #music { flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #music h2 { font-size: clamp(28px, 2.6vw, 44px); letter-spacing: .06em; text-transform: uppercase; }
+
+  /* Personal: two big panels side by side; the hovered one widens */
+  #personal { flex-direction: column; height: 100vh; padding-bottom: 28px; }
+  .split-head { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 0 16px; }
+  .split-head .label { margin: 0; }
+  .split-title { font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: #fff; }
+  .split { flex: 1; min-height: 0; display: flex; gap: 14px; }
+  .half {
+    position: relative; flex: 1; overflow: hidden; color: #fff; text-decoration: none;
+    background: #0d0d0d; border: 1px solid #1f1f1f;
+    transition: flex .8s cubic-bezier(.2,.8,.2,1), opacity .5s, border-color .5s;
+  }
+  .half:hover { flex: 1.7; border-color: #555; }
+  .split:hover .half:not(:hover) { opacity: .45; }
+  .half-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    filter: grayscale(1) brightness(.45); transform: scale(1.05);
+    transition: filter .8s, transform 1.2s cubic-bezier(.2,.8,.2,1);
+  }
+  .half:hover .half-bg { filter: grayscale(0) brightness(.7); transform: scale(1); }
+  .half-text { position: absolute; left: clamp(20px, 3vw, 44px); bottom: clamp(20px, 3vw, 40px); right: 20px; }
+  .half-num { font-size: 13px; letter-spacing: .15em; color: #888; }
+  .half { container-type: inline-size; }   /* lets the title size follow the panel width */
+  .half h2 { font-size: clamp(26px, 9cqw, 110px); line-height: .9; text-transform: uppercase; margin: 8px 0 12px; }
+  .half p { font-family: Arial, sans-serif; color: #aaa; font-size: 15px; }
+  .half-enter {
+    display: inline-block; margin-top: 18px; font-family: Arial, sans-serif; font-weight: 700; font-size: 14px;
+    opacity: 0; transform: translateX(-12px); transition: opacity .4s, transform .4s;
+  }
+  .half:hover .half-enter { opacity: 1; transform: none; }
+
+  /* Music panel: album covers orbit a point off the bottom-right corner */
+  .orbit { position: absolute; inset: 0; }
+  .orbit-cover {
+    position: absolute; left: 0; top: 0; background: center / cover;
+    box-shadow: 0 10px 24px rgba(0,0,0,.7);
+    filter: grayscale(1) brightness(.5); transition: filter .8s;
+    will-change: transform;
+  }
+  .half-music:hover .orbit-cover { filter: grayscale(0) brightness(.85); }
+  .half-music::after {   /* dark fade behind the text so it stays readable */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to top right, rgba(0,0,0,.9) 0%, rgba(0,0,0,.4) 35%, transparent 60%);
+  }
+  .half-text { z-index: 2; }
+  @media (max-width: 700px) {
+    #personal { height: auto; min-height: 100vh; }
+    .split { flex-direction: column; }
+    .half { flex: none; height: 42vh; }
+    .half:hover { flex: none; }
+  }
+  .back-link {
+    display: inline-block; margin-bottom: 26px; font-family: Arial, sans-serif; font-weight: 700;
+    font-size: 13px; color: #777; text-decoration: none; transition: color .2s;
+  }
+  .back-link:hover { color: #fff; }
+  .back-btn {
+    margin: 10px 0 30px; padding: 11px 26px; border: 1px solid #444;
+    font-family: Arial, sans-serif; font-weight: 700; font-size: 13px;
+    color: #aaa; text-decoration: none; transition: color .2s, border-color .2s, background .2s;
+  }
+  .back-btn:hover { color: #000; background: #fff; border-color: #fff; }
+  /* Album gallery */
+  #music { justify-content: flex-start; padding-top: calc(var(--header) + 40px); }
+  #albums {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: clamp(32px, 4.6vw, 64px) clamp(46px, 6.9vw, 104px);
+    width: min(1150px, 100%); margin: 50px 0 60px; text-align: left;
+  }
+  .album {
+    position: relative; cursor: pointer;
+    transition: transform .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .album:hover { transform: scale(1.12); z-index: 3; }
+  .album .sleeve { position: relative; aspect-ratio: 1; }
+  .album .cover {
+    position: absolute; inset: 0; z-index: 2; background-size: cover; background-position: center;
+    box-shadow: 0 14px 30px rgba(0,0,0,.7);
+    transition: transform .5s cubic-bezier(.2,.8,.2,1);
+  }
+  /* the vinyl hides behind the cover and slides out on hover */
+  .album .vinyl {
+    position: absolute; inset: 4%; z-index: 1; border-radius: 50%;
+    box-shadow: 0 10px 24px rgba(0,0,0,.6);
+    transition: transform .6s cubic-bezier(.2,.8,.2,1);
+  }
+  .album .spin {   /* the record itself: grooves + label, spins while hovered */
+    position: absolute; inset: 0; border-radius: 50%;
+    background:
+      radial-gradient(circle, #111 0 3%, transparent 3.2%),
+      repeating-radial-gradient(circle, #141414 0 1.5px, #222 2px 3px);
+    animation: spin 2.4s linear infinite paused;
+  }
+  .album .spin::after {   /* paper label in the middle shows the cover art */
+    content: ""; position: absolute; inset: 33%; border-radius: 50%;
+    background: var(--art) center / cover;
+  }
+  .album .vinyl::after {  /* light reflection (stays still while the record turns) */
+    content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    background: conic-gradient(from 30deg, transparent 0 20%, rgba(255,255,255,.08) 25%, transparent 30% 70%, rgba(255,255,255,.08) 75%, transparent 80%);
+  }
+  .album:hover .cover { transform: translateX(-8%); }
+  .album:hover .vinyl { transform: translateX(42%); }
+  .album:hover .spin { animation-play-state: running; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .album h3 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; margin-top: 16px; }
+  .album p { font-family: Arial, sans-serif; color: #888; font-size: 13px; margin-top: 4px; }
+  @media (max-width: 900px) { #albums { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 600px) { #albums { grid-template-columns: repeat(2, 1fr); } }
+
+  /* Photography */
+  #photography { flex-direction: column; align-items: center; }
+  .personal-head { text-align: center; margin-top: 36px; }
+  .personal-head h2 { font-size: clamp(28px, 2.6vw, 44px); letter-spacing: .06em; text-transform: uppercase; }
+
+  /* 3D stage: perspective gives depth, the scene holds the photos in 3D */
+  #board {
+    position: relative; width: 100%; height: min(36vw, 600px);
+    margin-top: 10px; perspective: 1300px; overflow: hidden;   /* perspective is set from photo size in JS */
+    cursor: grab; touch-action: pan-y; user-select: none;
+  }
+  #board.dragging { cursor: grabbing; }
+  #scene { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+  /* Narrow screens: photos are 25% of the screen width instead of 15% */
+  @media (max-width: 700px) {
+    #board { height: 60vw; }
+    #scene .print { --w: 25vw; }
+  }
+  .print {
+    position: absolute; left: 0; top: 0; translate: -50% -50%;
+    --w: min(15vw, 260px);              /* photo size: 15% of the screen width, max 260px */
+    width: var(--w);
+    padding: calc(var(--w) * .035) calc(var(--w) * .035) calc(var(--w) * .15); background: #eee;
+    box-shadow: 0 12px 30px rgba(0,0,0,.7);
+    transition: transform 1.1s cubic-bezier(.2,.8,.2,1), opacity .25s;
+  }
+  .print img {
+    width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block;
+    filter: grayscale(var(--gray, 1)); pointer-events: none;   /* --gray is set in JS: 0 = full color */
+  }
+  .print .cap {
+    position: absolute; left: calc(var(--w) * .045); right: calc(var(--w) * .045); bottom: calc(var(--w) * .04);
+    font-family: Arial, sans-serif; font-size: calc(var(--w) * .048); color: #333;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Viewer */
+  #viewer {
+    position: fixed; inset: 0; z-index: 100; display: none;
+    align-items: center; justify-content: center; background: rgba(0,0,0,.97);
+    backdrop-filter: blur(8px);
+  }
+  #viewer.open { display: flex; animation: pageIn .35s ease; }
+  #viewer figure { text-align: center; }
+  #v-img { max-width: 80vw; max-height: 72vh; display: block; margin: 0 auto; box-shadow: 0 20px 60px #000; }
+  #viewer.square #v-img { width: min(400px, 80vw); height: min(400px, 80vw); max-width: none; max-height: none; object-fit: cover; }   /* albums: all the same big size */
+  #viewer figcaption { margin-top: 22px; }
+  #v-count { font-size: 12px; letter-spacing: .12em; color: #777; }
+  #v-title { font-size: 22px; text-transform: uppercase; letter-spacing: .05em; margin-top: 6px; }
+  #v-note { font-family: Arial, sans-serif; color: #9a9a9a; font-size: 14px; margin-top: 6px; }
+  .v-arrow, .v-close {
+    position: absolute; background: none; border: none; color: #888; cursor: pointer;
+    font-size: 30px; padding: 20px; transition: color .2s;
+  }
+  .v-arrow:hover, .v-close:hover { color: #fff; }
+  .v-prev { left: 2vw; } .v-next { right: 2vw; }
+  .v-close { top: 10px; right: 2vw; font-size: 24px; }
+  @media (max-width: 600px) {
+    .v-arrow { bottom: 10px; top: auto; }
+    #v-img { max-width: 92vw; }
+  }
+
+  /* ---------- Academic: scroll timeline ---------- */
+  #academic { flex-direction: column; align-items: center; }
+  .tl-head { text-align: center; min-height: calc(70vh - var(--header)); display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .tl-head h2 { font-size: clamp(36px, 5vw, 80px); text-transform: uppercase; line-height: .9; }
+  .tl-scroll-hint { margin-top: 40px; color: #666; font-size: 22px; animation: bounce 2s infinite; }
+  @keyframes bounce { 50% { transform: translateY(8px); } }
+
+  #timeline { position: relative; width: min(1000px, 100%); padding: 40px 0 80px; }
+  .tl-line { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; translate: -50% 0; background: #1e1e1e; }
+  .tl-fill { position: absolute; left: 0; top: 0; width: 100%; height: 0; background: linear-gradient(#444, #fff); }
+  .tl-dot {   /* glowing dot that rides on the end of the filled line */
+    position: absolute; left: 50%; top: 0; width: 12px; height: 12px; border-radius: 50%;
+    translate: -50% -50%; background: #fff;
+    box-shadow: 0 0 0 4px rgba(255,255,255,.12), 0 0 20px 4px rgba(255,255,255,.5);
+  }
+
+  .tl-item { position: relative; display: grid; grid-template-columns: 1fr 80px 1fr; align-items: center; margin: 0 0 var(--tl-gap); }
+  #timeline { --tl-gap: 140px; }  /* space between milestones */
+  .tl-item:last-child { margin-bottom: 0; }
+  .tl-node {
+    grid-column: 2; justify-self: center; width: 14px; height: 14px; border-radius: 50%;
+    background: #000; border: 2px solid #333; transition: background .4s, border-color .4s, transform .4s;
+  }
+  .tl-card { grid-row: 1; transition: opacity 1.1s ease, transform 1.1s cubic-bezier(.2,.8,.2,1); opacity: 0; }
+  .tl-item.left .tl-card  { grid-column: 1; text-align: right; transform: translateX(-60px); }
+  .tl-item.right .tl-card { grid-column: 3; text-align: left;  transform: translateX(60px); }
+  .tl-year {
+    display: block; font-size: clamp(44px, 6vw, 96px); line-height: .9;
+    color: transparent; -webkit-text-stroke: 1px #555;
+    transition: color .8s, -webkit-text-stroke-color .8s;
+  }
+  .tl-card h3 { font-size: clamp(18px, 1.8vw, 26px); text-transform: uppercase; margin-top: 14px; }
+  .tl-place { display: block; font-size: 12px; letter-spacing: .12em; color: #888; margin-top: 8px; text-transform: uppercase; }
+  .tl-card p { font-family: Arial, sans-serif; color: #999; font-size: 15px; line-height: 1.6; margin-top: 12px; max-width: 380px; display: inline-block; }
+  .tl-tag {
+    display: inline-block; margin-top: 14px; padding: 4px 10px; border: 1px solid #444;
+    font-family: Arial, sans-serif; font-weight: 700; font-size: 11px; color: #aaa; letter-spacing: .06em;
+  }
+
+  .tl-photo {
+    grid-row: 1; opacity: 0;
+    transition: opacity 1.1s ease .15s, transform 1.1s cubic-bezier(.2,.8,.2,1) .15s;
+  }
+  .tl-item.left .tl-photo  { grid-column: 3; justify-self: start; transform: translateX(60px) scale(.95); }
+  .tl-item.right .tl-photo { grid-column: 1; justify-self: end;   transform: translateX(-60px) scale(.95); }
+  .tl-photo img {
+    display: block; width: min(380px, 100%); aspect-ratio: 4 / 3; object-fit: cover;
+    box-shadow: 0 20px 40px rgba(0,0,0,.7);
+    filter: grayscale(1) brightness(.7); transition: filter 1.2s ease .4s;
+  }
+  .tl-item.on .tl-photo { opacity: 1; transform: none; }
+  .tl-item.on .tl-photo img { filter: none; }   /* color comes in once reached */
+
+  /* reached: the card slides in, the year fills white, the node lights up */
+  .tl-item.on .tl-card { opacity: 1; transform: none; }
+  .tl-item.on .tl-year { color: #fff; -webkit-text-stroke-color: #fff; }
+  .tl-item.on .tl-node { background: #fff; border-color: #fff; transform: scale(1.3); box-shadow: 0 0 16px rgba(255,255,255,.6); }
+
+  .tl-end { font-size: 14px; letter-spacing: .2em; color: #666; text-transform: uppercase; margin: 30px 0 40px; }
+
+  @media (max-width: 700px) {
+    .tl-line { left: 18px; }
+    .tl-item { grid-template-columns: 36px 1fr; }
+    #timeline { --tl-gap: 90px; }
+    .tl-item.left .tl-photo, .tl-item.right .tl-photo { grid-column: 2; grid-row: 2; justify-self: start; margin-top: 20px; transform: translateX(40px); }
+    .tl-node { grid-column: 1; }
+    .tl-item.left .tl-card, .tl-item.right .tl-card { grid-column: 2; text-align: left; transform: translateX(40px); }
+    .tl-item.on .tl-card { transform: none; }
+  }
+
+  /* ---------- Projects: card pack + trading cards ---------- */
+  #projects { flex-direction: column; align-items: center; }
+  .pj-head { text-align: center; margin-top: 30px; }
+  .pj-head h2 { font-size: clamp(28px, 2.6vw, 44px); letter-spacing: .06em; text-transform: uppercase; }
+  .pj-wrap { position: relative; width: min(1000px, 100%); min-height: min(74vh, 620px); margin-top: 30px; }
+
+  /* the pack (sizes are in em, so changing .pack font-size scales the whole pack) */
+  #pack-stage {
+    position: absolute; left: 0; right: 0; top: 0; height: min(74vh, 620px); z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  #pack-stage.hidden { display: none; }
+  .pack {
+    --cut: 0; --top: 68px;                         /* height of the strip you cut off */
+    font-size: 17px;                               /* pack size: 17px → about 310 × 450 */
+    position: relative; width: 18.2em; height: 26.4em; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    animation: packIn 1.1s cubic-bezier(.2,.9,.25,1.12) both, packFloat 3.5s ease-in-out 1.1s infinite;
+  }
+  @keyframes packIn { from { transform: translateY(-85vh) rotate(-14deg); } to { transform: none; } }
+  @keyframes packFloat { 50% { transform: translateY(-8px) rotate(.6deg); } }
+  .pack-shadow {   /* soft shadow on the "table" under the pack */
+    position: absolute; left: 8%; right: 8%; bottom: -1.8em; height: 1.6em; border-radius: 50%;
+    background: rgba(0,0,0,.9); filter: blur(14px); z-index: -1;
+  }
+  /* foil wrapper: metal base + rainbow sheen + puffy side shading + fine wrinkles */
+  .pack-top, .pack-body {
+    position: absolute; left: 0; right: 0;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,.6) 0%, transparent 9%, transparent 91%, rgba(0,0,0,.6) 100%),
+      linear-gradient(120deg, transparent 28%, rgba(255,60,200,.10) 40%, rgba(60,210,255,.10) 50%, rgba(255,235,80,.08) 60%, transparent 72%),
+      repeating-linear-gradient(100deg, rgba(255,255,255,.025) 0 2px, transparent 2px 9px),
+      linear-gradient(115deg, #1a1a1a 0%, #444 20%, #121212 38%, #2f2f2f 56%, #0c0c0c 76%, #3a3a3a 100%);
+  }
+  /* zig-zag crimped edges, like a real heat-sealed wrapper */
+  .pack-top {
+    top: 0; height: var(--top);
+    -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / 0.9em 100%;
+            mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / 0.9em 100%;
+    transform-origin: 100% 100%; transform: rotate(calc(var(--cut) * -6deg));   /* lifts as you cut */
+  }
+  .pack-body {
+    top: var(--top); bottom: 0; overflow: hidden;
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 0.9em 100%;
+            mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 0.9em 100%;
+  }
+  .crimp { position: absolute; left: 0; right: 0; top: 0; height: 1.6em; background: repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 2px, transparent 2px 6px); }
+  .crimp.bottom { top: auto; bottom: 0; }
+  .pack-top .tear-text {
+    position: absolute; left: 0; right: 0; bottom: .55em; text-align: center;
+    font-family: Arial, sans-serif; font-weight: 700; font-size: .5em; letter-spacing: .3em; color: rgba(255,255,255,.45);
+  }
+  .pack-shine { position: absolute; inset: -50%; background: linear-gradient(105deg, transparent 43%, rgba(255,255,255,.17) 50%, transparent 57%); animation: shine 3.4s ease-in-out infinite; z-index: 3; pointer-events: none; }
+  @keyframes shine { from { transform: translateX(-55%); } to { transform: translateX(55%); } }
+
+  /* printed artwork on the front */
+  .pack-art { position: absolute; inset: 1.9em 1.1em 2em; }
+  .pa-banner {
+    display: flex; justify-content: space-between; align-items: center; padding: .35em .6em;
+    background: #fff; color: #000;
+  }
+  .pa-brand { font-size: .95em; letter-spacing: .22em; }
+  .pa-banner small { font-family: Arial, sans-serif; font-weight: 700; font-size: .5em; letter-spacing: .12em; }
+  .pa-center { position: absolute; left: 0; right: 0; top: 2.6em; bottom: 4.6em; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .pa-burst {   /* sunburst rays behind the emblem */
+    position: absolute; left: 50%; top: 38%; width: 17em; height: 17em; translate: -50% -50%; border-radius: 50%;
+    background: repeating-conic-gradient(rgba(255,255,255,.07) 0 5deg, transparent 5deg 12deg);
+    -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%);
+    animation: burst 40s linear infinite;
+  }
+  @keyframes burst { to { rotate: 360deg; } }
+  .pa-emblem { position: relative; font-size: 4.2em; line-height: 1; text-shadow: 0 0 .4em rgba(255,255,255,.6); }
+  .pa-title { position: relative; font-size: 2.15em; line-height: .9; text-transform: uppercase; margin-top: .2em; text-shadow: 0 .06em 0 #000, 0 0 .5em rgba(0,0,0,.8); }
+  .pa-sub { position: relative; font-family: Arial, sans-serif; font-weight: 700; font-size: .58em; letter-spacing: .22em; color: #aaa; margin-top: 1em; }
+  .pa-sticker {   /* round "8 CARDS" sticker */
+    position: absolute; right: -.4em; top: 2.2em; width: 3.6em; height: 3.6em; border-radius: 50%; rotate: 14deg;
+    background: radial-gradient(circle at 35% 30%, #fff, #cfcfcf 60%, #9a9a9a); color: #000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: .9;
+    box-shadow: 0 .2em .5em rgba(0,0,0,.6);
+  }
+  .pa-sticker b { font-size: 1.5em; }
+  .pa-sticker small { font-family: Arial, sans-serif; font-weight: 700; font-size: .48em; letter-spacing: .08em; }
+  .pa-ribbon {
+    position: absolute; left: -2em; right: -2em; bottom: 5.4em; padding: .45em 0; text-align: center;
+    background: linear-gradient(90deg, #0a0a0a, #2a2a2a 50%, #0a0a0a); border-top: 1px solid #555; border-bottom: 1px solid #555;
+    font-size: .55em; letter-spacing: .2em; color: #ddd;
+  }
+  .pa-bottom { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: .8em; }
+  .pa-barcode {
+    width: 3.6em; height: 1.6em; flex-shrink: 0; background: #fff; padding: .15em .2em;
+    background-clip: content-box;
+    background-image: repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 3px, #000 3px 5px, transparent 5px 6px, #000 6px 7px, transparent 7px 9px);
+  }
+  .pa-fine { font-family: Arial, sans-serif; font-size: .4em; line-height: 1.4; color: #777; text-align: right; }
+  .pa-badge {
+    position: absolute; left: -.6em; top: 4.6em; padding: .25em .5em; border: 1px solid #888; rotate: -8deg;
+    font-family: Arial, sans-serif; font-weight: 700; font-size: .48em; letter-spacing: .15em; color: #ccc; background: rgba(0,0,0,.5);
+  }
+
+  /* the cut */
+  .cut-line { position: absolute; left: 4px; right: 4px; top: var(--top); border-top: 2px dashed rgba(255,255,255,.55); }
+  .cut-done { position: absolute; left: 0; top: calc(var(--top) - 1px); height: 3px; width: calc(var(--cut) * 100%); background: #fff; box-shadow: 0 0 10px #fff; }
+  .notch {   /* little tear notch on the edge */
+    position: absolute; right: -1px; top: calc(var(--top) - .35em); width: .7em; height: .7em;
+    background: #000; clip-path: polygon(100% 0, 100% 100%, 0 50%);
+  }
+  .scissors {
+    position: absolute; top: var(--top); left: calc(var(--cut) * 100%); translate: -50% -50%;
+    padding: .5em;                                  /* bigger area to grab with a finger */
+    font-size: 2.2em; line-height: 1; color: #fff; text-shadow: 0 2px 10px #000; cursor: grab;
+    animation: nudge 1.6s ease-in-out infinite; transition: opacity .3s;
+    scale: -1 1;   /* blades face right, the way you cut */
+  }
+  .pack.cutting .scissors { animation: none; cursor: grabbing; }
+  @keyframes nudge { 50% { transform: translateX(-10px); } }
+  .pack-hint { margin-top: 2.6em; font-family: Arial, sans-serif; color: #888; font-size: 14px; transition: opacity .4s; text-align: center; padding: 0 20px; }
+  #pack-stage.opening .pack-hint { opacity: 0; }
+  /* cut finished: the strip flies off */
+  .pack.cut .pack-top { transition: transform .8s cubic-bezier(.3,.6,.4,1), opacity .8s; transform: translate(70px, -170px) rotate(-38deg); opacity: 0; }
+  .pack.cut .scissors, .pack.cut .cut-line, .pack.cut .cut-done, .pack.cut .notch { opacity: 0; transition: opacity .3s; }
+  .pack.gone { animation: none; transition: transform .7s ease-in, opacity .7s; transform: translateY(180px) rotate(6deg); opacity: 0; }
+
+  /* the cards */
+  #card-grid {
+    position: relative; z-index: 1; perspective: 1400px; padding-bottom: 30px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 210px)); justify-content: center; gap: 34px 28px;
+  }
+  #card-grid.front { z-index: 6; }
+  .tcard { position: relative; aspect-ratio: 5 / 7; transform-style: preserve-3d; opacity: 0; }
+  #card-grid.dealt .tcard { opacity: 1; cursor: pointer; }
+  .tcard-inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .2s ease-out; }
+  .face {
+    position: absolute; inset: 0; border-radius: 10px; overflow: hidden;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden; container-type: inline-size;
+  }
+  .face.front { background: #101010; border: 2px solid var(--rc); box-shadow: 0 18px 40px rgba(0,0,0,.75); }
+  .face.back { transform: rotateY(180deg); background: #0e0e0e; border: 2px solid #333; box-shadow: 0 18px 40px rgba(0,0,0,.75); }
+  .fc { position: absolute; inset: 0; padding: 6cqw; display: flex; flex-direction: column; gap: 4cqw; }
+  .fc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 4cqw; }
+  .fc-name { font-size: 7.5cqw; line-height: 1; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fc-no { font-size: 4.5cqw; color: #777; flex-shrink: 0; }
+  .fc-img { aspect-ratio: 4 / 3; border: 1px solid #2c2c2c; background: #1a1a1a center / cover; }
+  .fc-type {
+    display: flex; justify-content: space-between; gap: 3cqw; padding-bottom: 3cqw; border-bottom: 1px solid #262626;
+    font-family: Arial, sans-serif; font-weight: 700; font-size: 4.4cqw; letter-spacing: .06em; color: #999;
+  }
+  .fc-rarity { color: var(--rc); }
+  .fc-stats { display: grid; gap: 2.2cqw; font-family: Arial, sans-serif; font-size: 4.6cqw; color: #bbb; }
+  .fc-stats div { display: flex; justify-content: space-between; }
+  .fc-stats span:first-child { color: #666; font-weight: 700; letter-spacing: .06em; }
+  .fc-stars { color: #fff; letter-spacing: .08em; }
+  .fc-foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 3.8cqw; color: #4a4a4a; letter-spacing: .15em; }
+  /* glare that follows the cursor */
+  .face.front::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.25), transparent 50%);
+  }
+  .tcard:hover .face.front::after { opacity: 1; }
+  /* legendary cards get a rainbow foil shimmer */
+  .holo {
+    position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: .55;
+    background: linear-gradient(115deg, transparent 25%, rgba(255,60,170,.35) 40%, rgba(60,200,255,.35) 50%, rgba(255,230,60,.35) 60%, transparent 75%);
+    background-size: 250% 250%; background-position: var(--mx, 30%) var(--my, 30%);
+    animation: holo 6s ease-in-out infinite alternate;
+  }
+  @keyframes holo { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(80deg); } }
+  /* card back */
+  .cb {
+    position: absolute; inset: 5cqw; border: 1px solid #2e2e2e; border-radius: 6px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqw;
+    background: repeating-linear-gradient(45deg, #131313 0 5cqw, #191919 5cqw 10cqw);
+  }
+  .cb-emblem { font-size: 30cqw; line-height: 1; text-shadow: 0 0 20px rgba(255,255,255,.4); }
+  .cb-brand { font-size: 7cqw; letter-spacing: .3em; color: #aaa; }
+  #reseal { display: none; margin: 10px 0 0; background: none; cursor: pointer; }
+
+  /* detail view */
+  #card-modal {
+    position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center;
+    padding: 30px; background: rgba(0,0,0,.93); backdrop-filter: blur(8px); overflow-y: auto;
+  }
+  #card-modal.open { display: flex; }
+  .cm-panel { display: flex; align-items: center; gap: clamp(30px, 5vw, 70px); width: min(980px, 100%); perspective: 1400px; }
+  .cm-card { position: relative; flex-shrink: 0; width: min(320px, 36vw); aspect-ratio: 5 / 7; transform-style: preserve-3d; }
+  .cm-card.play { animation: cmFlip 1s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes cmFlip { from { transform: rotateY(-180deg) scale(.6); } to { transform: none; } }
+  .cm-info { flex: 1; text-align: left; }
+  .cm-info.play { animation: cmInfo .8s ease .3s both; }
+  @keyframes cmInfo { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+  .cm-no { font-size: 13px; letter-spacing: .15em; color: #777; }
+  .cm-info h3 { font-size: clamp(30px, 4vw, 58px); line-height: .92; text-transform: uppercase; margin: 10px 0 14px; }
+  .cm-meta { font-family: Arial, sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .08em; color: #999; }
+  .cm-meta b { color: var(--rc); }
+  .cm-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 6px 34px; margin: 24px 0; }
+  .cm-stats span { font-size: 11px; letter-spacing: .12em; color: #666; }
+  .cm-stats strong { font-size: 17px; }
+  .cm-info p { font-family: Arial, sans-serif; color: #aaa; font-size: 15px; line-height: 1.7; margin-top: 12px; max-width: 520px; }
+  .cm-info p.cm-summary { color: #fff; font-size: 17px; }
+  .cm-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .cm-link { display: inline-block; margin-top: 26px; }
+
+  @media (max-width: 900px) { #card-grid { grid-template-columns: repeat(3, minmax(0, 200px)); } }
+  @media (max-width: 640px) {
+    #card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+    .pack { font-size: 14px; --top: 56px; }   /* smaller pack on phones (about 255 × 370) */
+    .cm-panel { flex-direction: column; text-align: center; padding-top: 30px; }
+    .cm-card { width: min(260px, 66vw); }
+    .cm-info { text-align: center; } .cm-stats { justify-content: center; } .cm-tools { justify-content: center; }
+  }
+
+  #contact { align-items: center; text-align: center; }
+  #contact h2 { margin-bottom: 0; }
+  #contact p { font-family: Arial, sans-serif; color: #aaa; margin-top: 20px; font-size: 17px; }
+
+  /* ---------- Phones ---------- */
+  @media (max-width: 520px) {
+    :root { --side: 20px; --header: 100px; }
+    header { flex-wrap: wrap; gap: 0 20px; align-content: center; }
+    nav { order: 3; width: 100%; gap: 16px; margin-top: 12px; }
+    nav a { font-size: 12px; }
+    .content { padding-left: var(--side); padding-right: var(--side); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<header>
+  <a href="#home" class="logo">IZDHFS</a>
+  <nav>
+    <a href="#home">HOME</a>
+    <a href="#personal">PERSONAL</a>
+    <a href="#academic">ACADEMIC</a>
+    <a href="#projects">PROJECTS</a>
+  </nav>
+  <a href="#contact" class="contact-link">contact</a>
+</header>
+
+<!-- ================= HOME ================= -->
+<section id="home" class="page">
+ <div class="home-inner">
+  <div class="hero-photo">
+    <img src="photo.jpeg" alt="Dohyun taking a photo under cherry blossoms at night">
+  </div>
+  <div class="hero-bottom">
+    <div class="intro">
+      <p class="hi">HI, MY NAME IS</p>
+      <h1>Dohyun<br>Kim,</h1>
+    </div>
+    <p class="sub">A 23 year-old dreamer, engineering a path to the future</p>
+    <a href="#work" class="btn">view work</a>
+  </div>
+ </div>
+</section>
+
+<!-- ================= WORK: CHOOSE A CATEGORY ================= -->
+<section id="work" class="page">
+  <h2>Choose a category</h2>
+  <p class="work-sub">Explore my journey through different perspectives.</p>
+  <div class="categories">
+    <a href="#personal" class="category">
+      <div class="pic"><img src="personal.jpeg" alt="Taking a photo under cherry blossoms"></div>
+      <h3>Personal</h3>
+      <p>My hobbies, daily life, and the values I pursue as an individual.</p>
+    </a>
+    <a href="#academic" class="category">
+      <div class="pic"><img src="academicthumbnail.jpg" alt="A 2023 science exam paper"></div>
+      <h3>Academic</h3>
+      <p>School life, awards, and my passion for learning and growth.</p>
+    </a>
+    <a href="#projects" class="category">
+      <div class="pic"><img src="projects.jpeg" alt="A hand holding a handmade project"></div>
+      <h3>Projects</h3>
+      <p>Creative works, coding, and various challenges I've taken on.</p>
+    </a>
+  </div>
+</section>
+
+<!-- ================= PERSONAL: SPLIT SCREEN (PHOTOGRAPHY | MUSIC) ================= -->
+<section id="personal" class="page">
+  <div class="split-head">
+    <p class="label">01 — PERSONAL</p>
+    <p class="split-title">What I love</p>
+  </div>
+  <div class="split">
+    <a href="#photography" class="half half-photo">
+      <img class="half-bg" src="personal.jpeg" alt="">
+      <div class="half-text">
+        <span class="half-num">01</span>
+        <h2>Photography</h2>
+        <p>Moments I've captured through my lens.</p>
+        <span class="half-enter">enter →</span>
+      </div>
+    </a>
+    <a href="#music" class="half half-music">
+      <div class="orbit"></div>   <!-- album covers circling a point off the bottom-right corner (built in JS) -->
+      <div class="half-text">
+        <span class="half-num">02</span>
+        <h2>Music</h2>
+        <p>The songs and sounds that move me.</p>
+        <span class="half-enter">enter →</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- ================= MUSIC: ALBUM GALLERY ================= -->
+<!-- EDIT: the album list is in the <script> at the bottom (ALBUMS) -->
+<section id="music" class="page">
+  <p class="label">PERSONAL — MUSIC</p>
+  <h2>On repeat</h2>
+  <p class="work-sub">Albums I keep coming back to. Hover to spin, click to open.</p>
+  <div id="albums"></div>
+  <a href="#work" class="back-btn">← back to select</a>
+</section>
+
+<!-- ================= PHOTOGRAPHY: 3D PHOTO BOARD ================= -->
+<!-- EDIT: the photo list is in the <script> at the bottom (PHOTOS) -->
+<section id="photography" class="page">
+  <div class="personal-head">
+    <p class="label">PERSONAL — PHOTOGRAPHY</p>
+    <h2>Moments I've kept</h2>
+    <p class="work-sub" id="board-hint">Drag to spin. Click a photo to open it.</p>
+  </div>
+  <div id="board"><div id="scene"></div></div>
+  <a href="#work" class="back-btn">← back to select</a>
+</section>
+
+<!-- Full-screen photo viewer -->
+<div id="viewer" aria-hidden="true">
+  <button class="v-close" aria-label="Close">✕</button>
+  <button class="v-arrow v-prev" aria-label="Previous photo">←</button>
+  <figure>
+    <img id="v-img" alt="">
+    <figcaption>
+      <span id="v-count"></span>
+      <h3 id="v-title"></h3>
+      <p id="v-note"></p>
+    </figcaption>
+  </figure>
+  <button class="v-arrow v-next" aria-label="Next photo">→</button>
+</div>
+
+<!-- ================= ACADEMIC: SCROLL TIMELINE ================= -->
+<!-- EDIT: the milestones are in the <script> at the bottom (TIMELINE) -->
+<section id="academic" class="page">
+  <div class="tl-head">
+    <p class="label">02 — ACADEMIC</p>
+    <h2>My journey</h2>
+    <p class="work-sub">Scroll down to follow the path.</p>
+    <span class="tl-scroll-hint">↓</span>
+  </div>
+  <div id="timeline">
+    <div class="tl-line"><div class="tl-fill"></div><div class="tl-dot"></div></div>
+  </div>
+  <p class="tl-end">To be continued…</p>
+  <a href="#work" class="back-btn">← back to select</a>
+</section>
+
+<!-- ================= PROJECTS: CARD PACK + TRADING CARDS ================= -->
+<!-- EDIT: the project cards are in the <script> at the bottom (PROJECTS) -->
+<section id="projects" class="page">
+  <div class="pj-head">
+    <p class="label">03 — PROJECTS</p>
+    <h2>My collection</h2>
+    <p class="work-sub" id="pj-sub">A new pack has arrived.</p>
+  </div>
+
+  <div class="pj-wrap">
+    <!-- the sealed pack: drag the scissors along the dashed line to cut it open -->
+    <div id="pack-stage">
+      <div class="pack" id="pack">
+        <div class="pack-shadow"></div>
+        <div class="pack-top"><div class="crimp"></div><span class="tear-text">TEAR HERE</span></div>
+        <div class="pack-body">
+          <div class="pack-art">
+            <div class="pa-banner"><span class="pa-brand">IZDHFS</span><small>TRADING CARD SERIES</small></div>
+            <span class="pa-badge">1ST EDITION</span>
+            <div class="pa-center">
+              <div class="pa-burst"></div>
+              <span class="pa-emblem">✦</span>
+              <span class="pa-title">Project<br>Cards</span>
+              <span class="pa-sub">SERIES 01 · BOOSTER PACK</span>
+            </div>
+            <div class="pa-sticker"><b class="pack-count">8</b><small>CARDS</small></div>
+            <div class="pa-ribbon">★ A LEGENDARY CARD MAY BE INSIDE ★</div>
+            <div class="pa-bottom">
+              <div class="pa-barcode"></div>
+              <div class="pa-fine">Contains <span class="pack-count">8</span> project cards.<br>© 2026 IZDHFS · Not for resale.</div>
+            </div>
+          </div>
+          <div class="pack-shine"></div>
+          <div class="crimp bottom"></div>
+        </div>
+        <div class="cut-line"></div>
+        <div class="cut-done"></div>
+        <div class="notch"></div>
+        <div class="scissors" aria-hidden="true">✂</div>
+      </div>
+      <p class="pack-hint">✂ Drag the scissors along the dashed line to open</p>
+    </div>
+
+    <!-- the cards land here -->
+    <div id="card-grid"></div>
+  </div>
+
+  <button id="reseal" class="back-btn">↺ open a new pack</button>
+  <a href="#work" class="back-btn">← back to select</a>
+</section>
+
+<!-- Card detail view -->
+<div id="card-modal" aria-hidden="true">
+  <button class="v-close" aria-label="Close">✕</button>
+  <div class="cm-panel">
+    <div class="cm-card"></div>
+    <div class="cm-info"></div>
+  </div>
+</div>
+
+<!-- ================= CONTACT ================= -->
+<section id="contact" class="page content">
+  <p class="label">CONTACT</p>
+  <h2>Let's talk</h2>
+  <p>Send me a message, I'd love to hear from you.</p>
+  <!-- EDIT: put your real email or Instagram link in href -->
+  <a href="www.instagram.com/izdhf" class="btn">say hello</a>
+</section>
+
+<script>
+  // ----- Tabs: show one page at a time -----
+  const pages = document.querySelectorAll(".page");
+  const links = document.querySelectorAll("nav a");
+  function showPage() {
+    const id = location.hash.slice(1) || "home";
+    const target = document.getElementById(id) || document.getElementById("home");
+    pages.forEach(p => p.classList.toggle("current", p === target));
+    // Photography and Music live under the PERSONAL tab
+    const tab = { photography: "personal", music: "personal" }[target.id] || target.id;
+    links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + tab));
+    window.scrollTo(0, 0);
+  }
+  addEventListener("hashchange", showPage);
+  showPage();
+
+  // =====================================================================
+  //  PHOTOGRAPHY: 3D PHOTO BOARD
+  //  EDIT: put your photos in the "photos" folder and list them here.
+  //  src = file, title = big caption, note = small text (date, place...)
+  // =====================================================================
+  const PHOTOS = [
+    { src: "photos/01.jpeg", title: "Gate at dusk",          note: "Fukuoka · Dec 2025 · Stone lanterns lining the path to the shrine." },
+    { src: "photos/02.jpeg", title: "Hood up",               note: "Fukuoka · Dec 2025 · A classic sports car resting under the banners." },
+    { src: "photos/03.jpeg", title: "Red tower",             note: "Hakata Port Tower, Fukuoka · Dec 2025 · Lit up red against the night sky." },
+    { src: "photos/04.jpeg", title: "First minute of 2026",  note: "Fukuoka Tower · 1 Jan 2026, 00:00 · Fireworks bursting off the tower at midnight." },
+    { src: "photos/05.jpeg", title: "Night blossoms",        note: "Apr 2026 · Cherry blossoms glowing under the streetlights." },
+    { src: "photos/06.jpeg", title: "City lights",           note: "Oct 2026 · The whole city spread out below me." },
+    { src: "photos/07.jpeg", title: "Going underground",     note: "Fukuoka City Subway · Nov 2026 · A quiet entrance in the late afternoon." },
+    { src: "photos/08.jpeg", title: "Gate 4",                note: "Fukuoka · Nov 2026 · Morning at the ticket gates." },
+    { src: "photos/09.jpeg", title: "Passing by",            note: "Fukuoka · Nov 2026 · Panning with a taxi as it sped past." },
+    { src: "photos/10.jpeg", title: "Stacked stones",        note: "Fukuoka · Nov 2026 · Little stone towers left along the trail." },
+    { src: "photos/11.jpeg", title: "Glass and blue sky",    note: "Mitsukoshi, Tenjin · Nov 2026 · The department store shining in the midday sun." },
+    { src: "photos/12.jpeg", title: "Looking up",            note: "Fukuoka · Nov 2026 · Balconies, power lines and a perfect blue sky." },
+    { src: "photos/13.jpeg", title: "Lake pavilion",         note: "Ōhori Park, Fukuoka · Nov 2026 · A small pavilion floating on a calm lake." },
+    { src: "photos/14.jpeg", title: "Wings out",             note: "Nov 2026 · A cormorant drying its wings by the old building." },
+    { src: "photos/15.jpeg", title: "Little sun",            note: "Nov 2026 · A tiny visitor on a yellow bloom." },
+    { src: "photos/16.jpeg", title: "The red oni",           note: "Kamado Jigoku, Beppu · Nov 2026 · A red demon statue guarding the hot spring." },
+    { src: "photos/17.jpeg", title: "Station at golden hour", note: "Dazaifu Station · Nov 2026 · Late afternoon light on the station roof." },
+    { src: "photos/18.jpeg", title: "The bronze ox",         note: "Dazaifu Tenmangū · Nov 2026 · A shrine ox, worn smooth by visitors' hands." },
+    { src: "photos/19.jpeg", title: "Koi",                   note: "Dazaifu · Nov 2026 · Red, white and gold drifting below the surface." },
+    { src: "photos/20.jpeg", title: "Tied charm",            note: "Dazaifu Tenmangū · Nov 2026 · A paper charm tied to a rope at the shrine." },
+    { src: "photos/21.jpeg", title: "Quiet shrine",          note: "Dazaifu · Nov 2026 · A small wooden shrine as the day winds down." },
+    { src: "photos/22.jpeg", title: "Last bus",              note: "Aug 2026, 11:38 pm · An empty bus on the late ride home." },
+    { src: "photos/23.jpeg", title: "Evening field",         note: "Aug 2026 · Soft clouds over the field and the tower behind it." },
+  ];
+
+  // ----- 3D ring settings (EDIT to taste) -----
+  const SPIN_SPEED = 0.12;     // how much the ring turns per pixel you drag (bigger = faster)
+  const CAMERA_ANGLE = 4;      // final camera angle: 0 = eye level, positive = lower, negative = from above
+  const INTRO_ANGLE = -38;     // where the camera starts its intro move (high above)
+  const INTRO_SECONDS = 2.2;   // how long the intro camera move takes
+  const COLOR_FALLOFF = 12;    // how fast color fades away from the front photo (bigger = only the front one is in color)
+
+  const board = document.getElementById("board");
+  const scene = document.getElementById("scene");
+
+  let rotY = 0, velocity = 0, radius = 300, photoW = 240;
+  let dragging = false;
+  const tilt = { x: 0, y: 0 };            // -1 to 1, mouse position for a small tilt
+  let introStart = 0;                      // when the camera intro began
+
+  const prints = PHOTOS.map((p, i) => {
+    const el = document.createElement("div");
+    el.className = "print";
+    el.dataset.i = i;
+    el.innerHTML = `<img src="${p.src}" alt="${p.title}" draggable="false"><span class="cap">${p.title}</span>`;
+    scene.appendChild(el);
+    return { el, i, angle: 0 };
+  });
+
+  // Photos stand in a circle facing outward
+  function makeRing() {
+    const n = prints.length, w = prints[0].el.offsetWidth;
+    photoW = w;
+    radius = Math.max(w * 1.1, (w * 1.125) / (2 * Math.tan(Math.PI / n)));
+    board.style.perspective = w * 5.4 + "px";   // keeps the same 3D look at every screen size
+    prints.forEach((p, k) => {
+      p.angle = (k * 360) / n;
+      p.el.style.transform = `rotateY(${p.angle}deg) translateZ(${radius}px)`;
+    });
+  }
+
+  // Camera intro: swoop down from above to a low angle each time the page opens
+  function playIntro() { introStart = performance.now(); }
+  addEventListener("hashchange", () => { if (location.hash === "#photography") playIntro(); });
+  if (location.hash === "#photography") playIntro();
+
+  // Drag left/right to spin; a click without moving opens the photo
+  let lastX = 0, travel = 0, pressed = null;
+  board.addEventListener("pointerdown", e => {
+    dragging = true; lastX = e.clientX; travel = 0; velocity = 0;
+    pressed = e.target.closest(".print");
+    board.setPointerCapture(e.pointerId);
+    board.classList.add("dragging");
+  });
+  board.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    lastX = e.clientX; travel += Math.abs(dx);
+    rotY += dx * SPIN_SPEED;
+    velocity = Math.max(-2, Math.min(2, dx * SPIN_SPEED));   // cap the glide speed
+  });
+  const release = () => {
+    if (!dragging) return;
+    dragging = false;
+    board.classList.remove("dragging");
+    if (travel < 6 && pressed) { velocity = 0; openViewer(Number(pressed.dataset.i), PHOTOS); }
+  };
+  board.addEventListener("pointerup", release);
+  board.addEventListener("pointercancel", release);
+  addEventListener("mousemove", e => {
+    tilt.x = (e.clientX / innerWidth - 0.5) * 2;
+    tilt.y = (e.clientY / innerHeight - 0.5) * 2;
+  });
+
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+  // Animation loop: camera intro, gentle glide after a drag, small mouse tilt
+  function tick(now) {
+    requestAnimationFrame(tick);
+    if (!board.clientWidth || viewer.classList.contains("open")) return;   // page hidden or viewer open
+    if (!dragging) {
+      velocity *= 0.9;
+      rotY += velocity;
+    }
+    const t = Math.min(1, (now - introStart) / (INTRO_SECONDS * 1000));
+    const e = easeOut(t);
+    const camX = INTRO_ANGLE + (CAMERA_ANGLE - INTRO_ANGLE) * e - tilt.y * 2 * e;
+    const introSpin = (1 - e) * -40;       // the ring turns a little while the camera lands
+    const zoom = (1 - e) * -photoW * 2.5;  // and starts further away
+    scene.style.transform =
+      `translateZ(${-(radius + photoW / 3) + zoom}px) rotateX(${camX}deg) rotateY(${rotY + introSpin}deg)`;
+
+    // Fade photos at the back so the front ones stand out
+    prints.forEach(p => {
+      const facing = Math.cos(((p.angle + rotY + introSpin) * Math.PI) / 180);   // 1 = front, -1 = back
+      p.el.style.opacity = (0.08 + 0.92 * Math.pow((facing + 1) / 2, 2.2)).toFixed(3);
+      // Color: the photo facing you is full color, its neighbors are partly faded, the rest gray
+      const gray = Math.min(1, (1 - facing) * COLOR_FALLOFF);
+      p.el.style.setProperty("--gray", gray.toFixed(3));
+    });
+  }
+
+  // Build the ring once the page has a size, and again when the window width changes
+  let lastWidth = 0;
+  new ResizeObserver(() => {
+    const W = board.clientWidth;
+    if (!W || W === lastWidth) return;
+    lastWidth = W;
+    makeRing();
+  }).observe(board);
+  requestAnimationFrame(tick);
+
+  // =====================================================================
+  //  MUSIC: ALBUM GALLERY
+  //  EDIT: put album covers in the "albums" folder and list them here.
+  //  note = optional line shown when the album is opened (why you love it)
+  // =====================================================================
+  const ALBUMS = [
+    { cover: "albums/01.jpg", title: "사랑하기 때문에",   artist: "유재하 (Yoo Jae-ha)",      year: "1987", note: "" },
+    { cover: "albums/02.jpg", title: "Cruel Summer",      artist: "GOOD Music",               year: "2012", note: "" },
+    { cover: "albums/03.jpg", title: "Discovery",         artist: "Daft Punk",                year: "2001", note: "" },
+    { cover: "albums/04.jpg", title: "Pray for Haiti",    artist: "Mach-Hommy",               year: "2021", note: "" },
+    { cover: "albums/05.jpg", title: "Watch the Throne",  artist: "JAY-Z & Kanye West",       year: "2011", note: "" },
+    { cover: "albums/06.jpg", title: "Blond",             artist: "Frank Ocean",              year: "2016", note: "" },
+    { cover: "albums/07.jpg", title: "Bully (Deluxe)",    artist: "Kanye West",               year: "2025", note: "" },
+    { cover: "albums/08.jpg", title: "Kids See Ghosts",   artist: "Kids See Ghosts",          year: "2018", note: "" },
+    { cover: "albums/09.jpg", title: "What's Going On",   artist: "Marvin Gaye",              year: "1971", note: "" },
+    { cover: "albums/10.jpg", title: "Thriller",          artist: "Michael Jackson",          year: "1982", note: "" },
+    { cover: "albums/11.jpg", title: "The Life of Pablo", artist: "Kanye West",               year: "2016", note: "" },
+    { cover: "albums/12.jpg", title: "Illmatic",          artist: "Nas",                      year: "1994", note: "" },
+  ];
+
+  // ----- Personal page: album covers orbiting in the Music panel -----
+  const ORBIT_SPEED = 5;        // degrees per second (normal)
+  const ORBIT_SPEED_HOVER = 10;    // degrees per second (when hovered)
+  const musicPanel = document.querySelector(".half-music");
+  const orbitEl = musicPanel.querySelector(".orbit");
+  // one ring: distance from the center, cover size, how many covers, relative speed
+  // (r and size are fractions of the distance from the center to the panel's far corner)
+  const RINGS = [
+    { r: 0.5, size: 0.27, count: 12, speed: 1 },
+  ];
+  const orbitCovers = [];
+  RINGS.forEach((ring, ri) => {
+    for (let k = 0; k < ring.count; k++) {
+      const el = document.createElement("div");
+      el.className = "orbit-cover";
+      el.style.backgroundImage = `url('${ALBUMS[(k + ri * 5) % ALBUMS.length].cover}')`;
+      orbitEl.appendChild(el);
+      orbitCovers.push({ el, ring, offset: (k / ring.count) * 360 });
+    }
+  });
+  let orbitAngle = 0, orbitSpeed = ORBIT_SPEED, orbitHover = false, lastT = 0;
+  musicPanel.addEventListener("mouseenter", () => (orbitHover = true));
+  musicPanel.addEventListener("mouseleave", () => (orbitHover = false));
+  function spinOrbit(t) {
+    requestAnimationFrame(spinOrbit);
+    const dt = Math.min(0.05, (t - lastT) / 1000 || 0);
+    lastT = t;
+    const W = musicPanel.clientWidth, H = musicPanel.clientHeight;
+    if (!W) return;                                   // personal page not showing
+    orbitSpeed += ((orbitHover ? ORBIT_SPEED_HOVER : ORBIT_SPEED) - orbitSpeed) * 0.05;
+    orbitAngle += orbitSpeed * dt;
+    const cx = W * 1.08, cy = H * 1.1;                // center: just past the bottom-right corner
+    const D = Math.hypot(cx, cy);                     // distance to the far (top-left) corner
+    orbitCovers.forEach(c => {
+      const size = c.ring.size * D;
+      const a = ((orbitAngle * c.ring.speed + c.offset) * Math.PI) / 180;
+      const x = cx + Math.cos(a) * c.ring.r * D - size / 2;
+      const y = cy + Math.sin(a) * c.ring.r * D - size / 2;
+      const visible = x < W && y < H && x + size > 0 && y + size > 0;
+      c.el.style.display = visible ? "" : "none";
+      if (visible) {
+        c.el.style.width = c.el.style.height = size + "px";
+        c.el.style.transform = `translate(${x}px, ${y}px)`;
+      }
+    });
+  }
+  requestAnimationFrame(spinOrbit);
+
+  const albumsEl = document.getElementById("albums");
+  const albumLine = a => [a.artist, a.year].filter(Boolean).join(" · ");
+  const ALBUM_VIEW = ALBUMS.map(a => ({ src: a.cover, title: a.title, note: albumLine(a) + (a.note ? " — " + a.note : "") }));
+  ALBUMS.forEach((a, i) => {
+    const el = document.createElement("div");
+    el.className = "album";
+    el.innerHTML = `
+      <div class="sleeve">
+        <div class="vinyl" style="--art: url('${a.cover}')"><div class="spin"></div></div>
+        <div class="cover" style="background-image: url('${a.cover}')"></div>
+      </div>
+      <h3>${a.title}</h3>
+      <p>${albumLine(a)}</p>`;
+    el.addEventListener("click", () => openViewer(i, ALBUM_VIEW));
+    albumsEl.appendChild(el);
+  });
+
+
+  // ----- Full-screen viewer (used by photos and albums) -----
+  const viewer = document.getElementById("viewer");
+  let current = 0, viewList = PHOTOS;
+  function openViewer(i, list = viewList) {
+    viewList = list;
+    viewer.classList.toggle("square", list === ALBUM_VIEW);
+    current = (i + list.length) % list.length;
+    const p = list[current];
+    document.getElementById("v-img").src = p.src;
+    document.getElementById("v-img").alt = p.title;
+    document.getElementById("v-title").textContent = p.title;
+    document.getElementById("v-note").textContent = p.note;
+    document.getElementById("v-count").textContent =
+      String(current + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");
+    viewer.classList.add("open");
+  }
+  const closeViewer = () => viewer.classList.remove("open");
+  viewer.querySelector(".v-close").addEventListener("click", closeViewer);
+  viewer.querySelector(".v-prev").addEventListener("click", () => openViewer(current - 1));
+  viewer.querySelector(".v-next").addEventListener("click", () => openViewer(current + 1));
+  viewer.addEventListener("click", e => { if (e.target === viewer) closeViewer(); });
+  addEventListener("keydown", e => {
+    if (!viewer.classList.contains("open")) return;
+    if (e.key === "Escape") closeViewer();
+    if (e.key === "ArrowLeft") openViewer(current - 1);
+    if (e.key === "ArrowRight") openViewer(current + 1);
+  });
+  addEventListener("hashchange", closeViewer);
+
+  // =====================================================================
+  //  ACADEMIC: SCROLL TIMELINE
+  //  EDIT: one entry per milestone, oldest first.
+  //  year = big number, title, place = school or where, text = a sentence or two,
+  //  tag = optional label, photo = image file (leave "" for no photo)
+  // =====================================================================
+  const TIMELINE = [
+    { year: "2023", title: "Entered middle school", place: "Shincheon Middle School, Seoul",  text: "Focused on relationships, studied basic science and mathematics", tag: "",            photo: "academic/scms.png" },
+    { year: "2025", title: "Class president",     place: "Shincheon Middle School, Seoul",  text: "Leaded my class to a studying environment", tag: "LEADERSHIP",  photo: "academic/classpr1.jpg" },
+    { year: "2025", title: "Korean Math Olympiad",      place: "Korean Mathematics Society",          text: "Had won the encouragement award", tag: "COMPETITION",    photo: "academic/kmo.jpeg" },
+    { year: "2025", title: "Korean Physics Olympiad",  place: "The Korean Physics Society",          text: "Had won the excellence award, certificated as gold to the intermediate course",                tag: "AWARD",       photo: "academic/kpo.jpeg" },
+    { year: "2026", title: "Entered high school",   place: "Jamsin High School, Seoul",  text: "Entered as a science-focused class",             tag: "",            photo: "academic/jshs.png" },
+    { year: "2026", title: "Class president",    place: "Jamsin High School, Seoul",    text: "Started a study group in YPT, leaded class meetings",                             tag: "LEADERSHIP", photo: "academic/classpr2.jpg" },
+    { year: "2026", title: "Student Counsil",           place: "Jamsin High School, Seoul", text: "Leaded the teacher's day event, executive of the school festival",                         tag: "",     photo: "academic/stcl.jpeg" },
+    { year: "2026", title: "Now",                   place: "",    text: "Interested in mechanics, coding, AI, and much more",         tag: "PRESENT" },
+  ];
+
+  const timeline = document.getElementById("timeline");
+  const tlFill = timeline.querySelector(".tl-fill");
+  const tlDot = timeline.querySelector(".tl-dot");
+  const tlItems = TIMELINE.map((m, i) => {
+    const el = document.createElement("div");
+    el.className = "tl-item " + (i % 2 === 0 ? "left" : "right");
+    el.innerHTML = `
+      <div class="tl-node"></div>
+      <div class="tl-card">
+        <span class="tl-year">${m.year}</span>
+        <h3>${m.title}</h3>
+        <span class="tl-place">${m.place}</span>
+        <p>${m.text}</p>
+        ${m.tag ? `<br><span class="tl-tag">${m.tag}</span>` : ""}
+      </div>
+      ${m.photo ? `<div class="tl-photo"><img src="${m.photo}" alt="${m.title}"></div>` : ""}`;
+    timeline.appendChild(el);
+    return el;
+  });
+
+  // As you scroll, the line fills up to the middle of the screen,
+  // and each milestone switches on once the line reaches it (and off again going back up).
+  function updateTimeline() {
+    if (!timeline.offsetHeight) return;               // academic page not showing
+    const rect = timeline.getBoundingClientRect();
+    const reach = innerHeight * 0.6 - rect.top;       // how far down the line the "pen" is
+    const filled = Math.max(0, Math.min(rect.height, reach));
+    tlFill.style.height = filled + "px";
+    tlDot.style.top = filled + "px";
+    tlItems.forEach(el => {
+      const node = el.querySelector(".tl-node");
+      const nodeY = node.getBoundingClientRect().top + node.offsetHeight / 2 - rect.top;
+      el.classList.toggle("on", filled >= nodeY);
+    });
+  }
+  addEventListener("scroll", updateTimeline, { passive: true });
+
+  // Slower, smooth mouse-wheel scrolling on the Academic page only
+  const ACADEMIC_SCROLL_SPEED = 0.35;   // 1 = normal speed, smaller = slower
+  let scrollTarget = 0, smoothScrolling = false;
+  addEventListener("wheel", e => {
+    if (location.hash !== "#academic" || e.ctrlKey || viewer.classList.contains("open")) return;
+    e.preventDefault();
+    if (!smoothScrolling) scrollTarget = scrollY;
+    const step = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;          // lines -> pixels
+    const max = document.documentElement.scrollHeight - innerHeight;
+    scrollTarget = Math.max(0, Math.min(max, scrollTarget + step * ACADEMIC_SCROLL_SPEED));
+    if (!smoothScrolling) { smoothScrolling = true; requestAnimationFrame(glide); }
+  }, { passive: false });
+  function glide() {
+    const d = scrollTarget - scrollY;
+    if (Math.abs(d) < 0.5) { window.scrollTo({ top: scrollTarget, behavior: "instant" }); smoothScrolling = false; return; }
+    window.scrollTo({ top: scrollY + d * 0.1, behavior: "instant" });
+    requestAnimationFrame(glide);
+  }
+  addEventListener("resize", updateTimeline);
+  addEventListener("hashchange", () => requestAnimationFrame(updateTimeline));
+  requestAnimationFrame(updateTimeline);
+
+  // =====================================================================
+  //  PROJECTS: CARD PACK + TRADING CARDS
+  //  EDIT: one entry per project card.
+  //  rarity: "common", "rare", "epic" or "legendary" (legendary gets a rainbow foil)
+  //  difficulty: 1 to 5 stars · tools: list of words · link: "" for none
+  // =====================================================================
+  
+
+	const PROJECTS = [
+  	{
+	    title: "Gold Nanoparticle Experiment",
+	    year: "2026",
+	    type: "CHEMISTRY",
+	    rarity: "legendary",
+	    difficulty: 4,
+	    time: "4 hours",
+	    tools: ["Gold Nanoparticles", "Colloidal Chemistry", "Light Scattering"],
+	    image: "projectsimg/nano.png",
+	    link: "",
+	    summary: "Explored the optical properties of gold nanoparticles and investigated how nanoscale structures interact with light.",
+	    story: "Conducted an experiment involving gold nanoparticles to explore their distinctive optical properties. Investigated how interactions between light and nanoparticles produce characteristic colors through localized surface plasmon resonance. Through this activity, I learned how particle size and nanoscale structures influence the optical behavior of materials and became interested in the applications of nanotechnology and advanced materials."
+	  },
+
+	  {
+	    title: "STEM Festival",
+	    year: "2026",
+	    type: "SCHOOL",
+	    rarity: "rare",
+	    difficulty: 4,
+	    time: "1 day",
+	    tools: ["STEM", "Teamwork", "Presentation"],
+	    image: "projectsimg/stem.jpeg",
+	    link: "",
+	    summary: "Participated in a STEM festival, exploring how scientific knowledge can be shared through interactive activities.",
+	    story: "Took part in a school STEM festival, where science and engineering concepts were presented through hands-on activities. The experience helped me understand how scientific ideas can be transformed into engaging experiences and taught me the importance of communicating technical concepts clearly."
+	  },
+	  {
+	    title: "Drone Programming",
+	    year: "2026",
+	    type: "CODING",
+	    rarity: "epic",
+	    difficulty: 4,
+	    time: "4 days",
+	    tools: ["Drone", "Programming"],
+	    image: "projectsimg/drone.jpeg",
+	    link: "",
+	    summary: "Applied programming concepts to control a drone and explore the connection between software and physical movement.",
+	    story: "Explored drone programming by writing code to control its movement. Through this activity, I learned how programming instructions are translated into physical actions and gained a better understanding of the relationship between software, control systems, and hardware."
+	  },
+	  {
+	    title: "Fitts's Law Research",
+	    year: "2026",
+	    type: "RESEARCH",
+	    rarity: "epic",
+	    difficulty: 5,
+	    time: "3 weeks",
+	    tools: ["HTML", "CSS", "JavaScript", "Python"],
+	    image: "projectsimg/fitts.jpeg",
+	    link: "",
+	    summary: "Investigated the relationship between target size, movement distance, and human interaction time through an experimental website.",
+	    story: "Designed an experiment to investigate Fitts's Law, which explains how target size and distance affect the time required to reach a target. Built a website that generated randomly positioned targets and recorded clicking times. Analyzed the collected data using Python and applied logarithmic regression to examine the relationship between the variables. Through this project, I learned how mathematical models can explain human behavior and how experimental data can be used to test theoretical predictions."
+	  },
+	  {
+	    title: "Math Mentoring",
+	    year: "2026",
+	    type: "EDUCATION",
+	    rarity: "rare",
+	    difficulty: 3,
+	    time: "15 days",
+	    tools: ["Mathematics", "Communication"],
+	    image: "projectsimg/mento.jpeg",
+	    link: "",
+	    summary: "Helped a fellow student understand mathematical concepts through peer-to-peer teaching.",
+	    story: "Participated in a peer mentoring activity by helping a friend study mathematics. Instead of simply giving answers, I focused on explaining the reasoning behind each solution and finding different ways to approach difficult problems. This experience strengthened my communication skills and taught me that explaining concepts to others also deepens my own understanding."
+	  },
+	  {
+	    title: "Spectrometer",
+	    year: "2026",
+	    type: "PHYSICS",
+	    rarity: "epic",
+	    difficulty: 4,
+	    time: "4 hours",
+	    tools: ["Spectrometer", "Optics"],
+	    image: "projectsimg/spec.jpeg",
+	    link: "",
+	    summary: "Explored the properties of light by examining its spectrum using a spectrometer.",
+	    story: "Worked with a spectrometer to investigate the characteristics of light and how it can be separated into different wavelengths. Through this activity, I learned how spectral patterns can reveal information about light sources and developed a deeper interest in optics and scientific measurement."
+	  },
+	  {
+	    title: "Student's Day",
+	    year: "2026",
+	    type: "LEADERSHIP",
+	    rarity: "legendary",
+	    difficulty: 3,
+	    time: "2 weeks",
+	    tools: ["Planning", "Teamwork"],
+	    image: "projectsimg/changejs.jpeg",
+	    link: "",
+	    summary: "Took responsibility for preparing and managing activities for Student's Day.",
+	    story: "Participated in organizing Student's Day activities and took responsibility for the assigned tasks. Through the preparation process, I learned the importance of communication, coordination, and reliability when working with others. The experience helped me develop a stronger sense of responsibility in a school community."
+	  },
+	  {
+	    title: "School Festival",
+	    year: "2026",
+	    type: "EVENT",
+	    rarity: "legendary",
+	    difficulty: 4,
+	    time: "1 month",
+	    tools: ["Event Planning", "Teamwork", "Communication"],
+	    image: "projectsimg/festival.jpeg",
+	    link: "",
+	    summary: "Helped organize and manage the school festival through collaborative planning and preparation.",
+	    story: "Participated in preparing and managing the school festival. Worked with other students to coordinate tasks and help ensure that the event ran smoothly. Through this experience, I learned how planning, communication, and cooperation come together to make a large-scale school event successful."
+	  }
+	];
+
+
+  const RARITY = {
+    common:    { label: "COMMON",      color: "#3c3c3c" },
+    rare:      { label: "◆ RARE",      color: "#8f8f8f" },
+    epic:      { label: "◆◆ EPIC",     color: "#d6d6d6" },
+    legendary: { label: "★ LEGENDARY", color: "#ffffff" },
+  };
+
+  const pack = document.getElementById("pack");
+  const packStage = document.getElementById("pack-stage");
+  const cardGrid = document.getElementById("card-grid");
+  const pjSub = document.getElementById("pj-sub");
+  const reseal = document.getElementById("reseal");
+  document.querySelectorAll(".pack-count").forEach(el => (el.textContent = PROJECTS.length));
+
+  // ----- build the cards -----
+  const starRating = n => "★".repeat(n) + "☆".repeat(5 - n);
+  const cardFaces = (p, i) => {
+    const r = RARITY[p.rarity] || RARITY.common;
+    return `
+      <div class="face front" style="--rc: ${r.color}">
+        <div class="fc">
+          <div class="fc-top"><span class="fc-name">${p.title}</span><span class="fc-no">No.${String(i + 1).padStart(2, "0")}</span></div>
+          <div class="fc-img" style="background-image: url('${p.image}')"></div>
+          <div class="fc-type"><span>${p.type} · ${p.year}</span><span class="fc-rarity">${r.label}</span></div>
+          <div class="fc-stats">
+            <div><span>DIFFICULTY</span><span class="fc-stars">${starRating(p.difficulty)}</span></div>
+            <div><span>TIME</span><span>${p.time}</span></div>
+            <div><span>TEAM</span><span>${p.team}</span></div>
+          </div>
+          <div class="fc-foot"><span>IZDHFS</span><span>SERIES 01</span></div>
+        </div>
+        ${p.rarity === "legendary" ? '<div class="holo"></div>' : ""}
+      </div>
+      <div class="face back"><div class="cb"><span class="cb-emblem">✦</span><span class="cb-brand">IZDHFS</span></div></div>`;
+  };
+  const tcards = PROJECTS.map((p, i) => {
+    const el = document.createElement("div");
+    el.className = "tcard";
+    el.innerHTML = `<div class="tcard-inner">${cardFaces(p, i)}</div>`;
+    const inner = el.firstElementChild;
+    // tilt toward the cursor + moving glare
+    el.addEventListener("pointermove", e => {
+      if (!cardGrid.classList.contains("dealt")) return;
+      const b = el.getBoundingClientRect();
+      const px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;
+      inner.style.transform = `rotateX(${(0.5 - py) * 18}deg) rotateY(${(px - 0.5) * 22}deg) translateZ(30px)`;
+      el.style.setProperty("--mx", px * 100 + "%");
+      el.style.setProperty("--my", py * 100 + "%");
+    });
+    el.addEventListener("pointerleave", () => (inner.style.transform = ""));
+    el.addEventListener("click", () => { if (cardGrid.classList.contains("dealt")) openCard(i); });
+    cardGrid.appendChild(el);
+    return el;
+  });
+
+  // ----- the pack: show it, cut it, deal the cards -----
+  let packOpened = false, busy = false, cut = 0, cutting = false;
+
+  function showPack() {
+    packOpened = false; busy = false; cut = 0; cutting = false;
+    pack.className = "pack";
+    pack.style.setProperty("--cut", 0);
+    pack.style.animation = "none"; void pack.offsetWidth; pack.style.animation = "";   // replay the drop-in
+    packStage.className = "";
+    cardGrid.classList.remove("dealt", "front");
+    tcards.forEach(c => { c.style.transition = ""; c.style.transform = ""; c.style.opacity = ""; });
+    pjSub.textContent = "A new pack has arrived.";
+    reseal.style.display = "none";
+  }
+
+  // drag the scissors from left to right along the dashed line
+  pack.addEventListener("pointerdown", e => {
+    if (packOpened || busy) return;
+    const r = pack.getBoundingClientRect();
+    const lineY = pack.querySelector(".cut-line").offsetTop;   // where the dashed line is
+    const p = (e.clientX - r.left) / r.width;
+    if (Math.abs(e.clientY - r.top - lineY) > 60 || p > cut + 0.25) return;   // must grab near the scissors
+    cutting = true;
+    pack.classList.add("cutting");
+    try { pack.setPointerCapture(e.pointerId); } catch (_) {}
+    e.preventDefault();
+  });
+  pack.addEventListener("pointermove", e => {
+    if (!cutting) return;
+    const r = pack.getBoundingClientRect();
+    const p = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    if (p > cut && p - cut < 0.35) {          // only forward, and no jumping ahead
+      cut = p;
+      pack.style.setProperty("--cut", cut.toFixed(3));
+    }
+    if (cut >= 0.96) { stopCutting(); openPack(); }
+  });
+  const stopCutting = () => { cutting = false; pack.classList.remove("cutting"); };
+  pack.addEventListener("pointerup", stopCutting);
+  pack.addEventListener("pointercancel", stopCutting);
+
+  function openPack() {
+    if (packOpened) return;
+    packOpened = true; busy = true;
+    pack.style.setProperty("--cut", 1);
+    pack.classList.add("cut");
+    packStage.classList.add("opening");
+    setTimeout(dealCards, 550);
+  }
+
+  function dealCards() {
+    const body = pack.querySelector(".pack-body").getBoundingClientRect();
+    const cx = body.left + body.width / 2, cy = body.top + body.height * 0.55;
+    const n = tcards.length;
+    // 1. stack every card (face down) inside the pack
+    tcards.forEach(c => {
+      const r = c.getBoundingClientRect();
+      c._dx = cx - (r.left + r.width / 2);
+      c._dy = cy - (r.top + r.height / 2);
+      c._s = Math.min(1, (body.width * 0.84) / r.width);
+      c.style.transition = "none";
+      c.style.opacity = "1";
+      c.style.transform = `translate(${c._dx}px, ${c._dy}px) rotateY(180deg) scale(${c._s})`;
+    });
+    void cardGrid.offsetWidth;
+    // 2. they slide up out of the pack, one after another
+    tcards.forEach((c, i) => {
+      c.style.transition = `transform .55s cubic-bezier(.2,.8,.2,1) ${i * 80}ms`;
+      c.style.transform = `translate(${c._dx}px, ${c._dy - body.height * 0.62 - i * 3}px) rotateY(180deg) scale(${c._s})`;
+    });
+    const riseTime = 550 + n * 80;
+    // 3. the empty pack drops away, then the cards flip over and fly to their places
+    setTimeout(() => {
+      pack.classList.add("gone");
+      cardGrid.classList.add("front");
+      setTimeout(() => {
+        tcards.forEach((c, i) => {
+          c.style.transition = `transform 1s cubic-bezier(.2,.75,.2,1) ${i * 110}ms`;
+          c.style.transform = "translate(0px, 0px) rotateY(0deg) scale(1)";
+        });
+        setTimeout(finishDeal, 1000 + n * 110);
+      }, 350);
+    }, riseTime);
+  }
+
+  function finishDeal() {
+    busy = false;
+    packStage.classList.add("hidden");
+    tcards.forEach(c => { c.style.transition = ""; c.style.transform = ""; });
+    cardGrid.classList.add("dealt");
+    pjSub.textContent = "Click a card to see more.";
+    reseal.style.display = "inline-block";
+  }
+
+  reseal.addEventListener("click", () => { scrollTo({ top: 0, behavior: "smooth" }); showPack(); });
+  // the pack appears the first time you open the Projects tab
+  const enterProjects = () => { if (location.hash === "#projects" && !packOpened && !busy) showPack(); };
+  addEventListener("hashchange", enterProjects);
+  enterProjects();
+
+  // ----- card detail view -----
+  const cardModal = document.getElementById("card-modal");
+  const cmCard = cardModal.querySelector(".cm-card");
+  const cmInfo = cardModal.querySelector(".cm-info");
+  function openCard(i) {
+    const p = PROJECTS[i], r = RARITY[p.rarity] || RARITY.common;
+    cmCard.innerHTML = cardFaces(p, i);
+    cmInfo.style.setProperty("--rc", r.color);
+    cmInfo.innerHTML = `
+      <span class="cm-no">No.${String(i + 1).padStart(2, "0")} / ${String(PROJECTS.length).padStart(2, "0")}</span>
+      <h3>${p.title}</h3>
+      <div class="cm-meta">${p.type} · ${p.year} · <b>${r.label}</b></div>
+      <div class="cm-stats">
+        <span>DIFFICULTY</span><span>TIME</span><span>TEAM</span>
+        <strong>${starRating(p.difficulty)}</strong><strong>${p.time}</strong><strong>${p.team}</strong>
+      </div>
+      <p class="cm-summary">${p.summary}</p>
+      <p>${p.story}</p>
+      <div class="cm-tools">${p.tools.map(t => `<span class="tl-tag">${t}</span>`).join("")}</div>
+      ${p.link ? `<a class="back-btn cm-link" href="${p.link}" target="_blank" rel="noopener">view project ↗</a>` : ""}`;
+    [cmCard, cmInfo].forEach(el => { el.classList.remove("play"); void el.offsetWidth; el.classList.add("play"); });
+    cardModal.classList.add("open");
+  }
+  const closeCard = () => cardModal.classList.remove("open");
+  cardModal.querySelector(".v-close").addEventListener("click", closeCard);
+  cardModal.addEventListener("click", e => { if (e.target === cardModal) closeCard(); });
+  addEventListener("keydown", e => { if (e.key === "Escape") closeCard(); });
+  addEventListener("hashchange", closeCard);
+
+  // ----- Star background: dark, lights up near the mouse -----
+  const STAR_DENSITY = 1500;  // smaller number = more stars
+  const LIGHT_RADIUS = 170;   // how far around the cursor stars light up (px)
+  const DARK = 0.06;          // brightness of stars far from the cursor (0 to 1)
+
+  const canvas = document.getElementById("stars");
+  const ctx = canvas.getContext("2d");
+  const mouse = { x: -9999, y: -9999 };
+  let stars = [];
+
+  function makeStars() {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+    const count = Math.floor((innerWidth * innerHeight) / STAR_DENSITY);
+    stars = Array.from({ length: count }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.1 + 0.3,
+      glow: 0,                          // current extra brightness, eases in/out
+      twinkle: Math.random() * Math.PI,
+    }));
+  }
+
+  function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of stars) {
+      const dist = Math.hypot(s.x - mouse.x, s.y - mouse.y);
+      const target = dist < LIGHT_RADIUS ? 1 - dist / LIGHT_RADIUS : 0;
+      s.glow += (target - s.glow) * 0.12;   // smooth fade
+      s.twinkle += 0.03;
+      const flicker = 0.85 + Math.sin(s.twinkle) * 0.15;
+      const alpha = DARK + s.glow * 0.94 * flicker;
+      const radius = s.r * (1 + s.glow * 0.8);
+      ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(drawStars);
+  }
+
+  addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  document.addEventListener("mouseleave", () => { mouse.x = mouse.y = -9999; });
+  addEventListener("resize", makeStars);
+  makeStars();
+  drawStars();
+</script>
+</body>
+</html>
