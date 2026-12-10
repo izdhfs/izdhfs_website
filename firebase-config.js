@@ -17,4 +17,4 @@ export const firebaseConfig = {
 // Your own account's User UID (step 6 of FIREBASE_SETUP.md).
 // It lets the site show "delete" buttons on everyone's posts for you.
 // Put the same UID in firestore.rules so the database actually allows it.
-export const OWNER_UID = "";
+export const OWNER_UID = "6KTVkclyGbf1cirHlfQ2s7NTGCq1";

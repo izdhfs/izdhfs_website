@@ -10,8 +10,8 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
 
-    // EDIT: put your own User UID here (step 6 of FIREBASE_SETUP.md)
-    function isOwner() { return signedIn() && request.auth.uid == 'PASTE_YOUR_UID_HERE'; }
+    // the site owner's User UID (step 6 of FIREBASE_SETUP.md)
+    function isOwner() { return signedIn() && request.auth.uid == '6KTVkclyGbf1cirHlfQ2s7NTGCq1'; }
 
     // the name on a post/comment must be the poster's own account nickname
     function ownName() { return request.resource.data.authorName == request.auth.token.name; }
