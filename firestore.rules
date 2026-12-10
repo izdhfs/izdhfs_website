@@ -1,0 +1,78 @@
+rules_version = '2';
+
+// Security rules for the discussion board.
+// Paste this whole file into Firebase console → Firestore Database → Rules → Publish.
+// These rules are what stop people from deleting other people's posts,
+// faking likes, or posting under someone else's name.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // EDIT: put your own User UID here (step 6 of FIREBASE_SETUP.md)
+    function isOwner() { return signedIn() && request.auth.uid == 'PASTE_YOUR_UID_HERE'; }
+
+    // the name on a post/comment must be the poster's own account nickname
+    function ownName() { return request.resource.data.authorName == request.auth.token.name; }
+
+    function textOk(v, minLen, maxLen) { return v is string && v.size() >= minLen && v.size() <= maxLen; }
+
+    function postPath(postId) { return /databases/$(database)/documents/posts/$(postId); }
+    function likePath(postId) { return /databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid); }
+
+    match /posts/{postId} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['title', 'body', 'authorId', 'authorName', 'createdAt', 'likeCount'])
+        && request.resource.data.authorId == request.auth.uid
+        && ownName()
+        && textOk(request.resource.data.title, 1, 100)
+        && textOk(request.resource.data.body, 1, 5000)
+        && request.resource.data.likeCount == 0
+        && request.resource.data.createdAt == request.time;
+
+      // the only change allowed is the like counter, by exactly 1,
+      // together with adding/removing your own like
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likeCount'])
+        && (
+          (request.resource.data.likeCount == resource.data.likeCount + 1
+            && !exists(likePath(postId)) && existsAfter(likePath(postId)))
+          ||
+          (request.resource.data.likeCount == resource.data.likeCount - 1
+            && exists(likePath(postId)) && !existsAfter(likePath(postId)))
+        );
+
+      allow delete: if signedIn() && (resource.data.authorId == request.auth.uid || isOwner());
+
+      // one like per person: the document id is the person's User UID
+      match /likes/{userId} {
+        allow read: if true;
+        allow create: if signedIn() && userId == request.auth.uid
+          && request.resource.data.keys().hasOnly(['createdAt'])
+          && getAfter(postPath(postId)).data.likeCount == get(postPath(postId)).data.likeCount + 1;
+        allow delete: if signedIn() && userId == request.auth.uid
+          && getAfter(postPath(postId)).data.likeCount == get(postPath(postId)).data.likeCount - 1;
+      }
+
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if signedIn()
+          && exists(postPath(postId))
+          && request.resource.data.keys().hasOnly(['text', 'authorId', 'authorName', 'createdAt'])
+          && request.resource.data.authorId == request.auth.uid
+          && ownName()
+          && textOk(request.resource.data.text, 1, 1000)
+          && request.resource.data.createdAt == request.time;
+        // the commenter, the post's author, or you (the owner) can delete a comment
+        allow delete: if signedIn() && (
+          resource.data.authorId == request.auth.uid
+          || get(postPath(postId)).data.authorId == request.auth.uid
+          || isOwner()
+        );
+      }
+    }
+  }
+}
