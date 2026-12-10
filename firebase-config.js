@@ -5,12 +5,13 @@
 //  them to visitors. What keeps your data safe is firestore.rules.
 // =====================================================================
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY_HERE",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID",
+  apiKey: "AIzaSyDN4Wb1XL3Ba2-SRJ7znVrvZUdsKNk3EJo",
+  authDomain: "izdhfs-website.firebaseapp.com",
+  projectId: "izdhfs-website",
+  storageBucket: "izdhfs-website.firebasestorage.app",
+  messagingSenderId: "633744676597",
+  appId: "1:633744676597:web:811d4296fa9b22e4d257bc",
+  measurementId: "G-CVFV7XMDHK",
 };
 
 // Your own account's User UID (step 6 of FIREBASE_SETUP.md).
